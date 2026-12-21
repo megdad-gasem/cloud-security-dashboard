@@ -2,6 +2,8 @@
 
 Centralized cloud security dashboard: security events, EC2 inventory, compliance posture, infrastructure topology, resource monitoring, IAM, incidents, logs, and reports — in one full-screen app with global Dark/Light theming.
 
+> **Project status: prototype.** The interface runs on rich mock data (`frontend/src/data/`); the FastAPI backend provides working CRUD APIs for events, instances, alerts, and compliance rules backed by Postgres. Live AWS integrations (GuardDuty, EventBridge, Lambda, IAM analysis) are planned, not yet connected — nothing in the UI is live AWS data today.
+
 > Monorepo: `frontend/` (React + Vite + Tailwind) · `backend/` (FastAPI + SQLAlchemy + Postgres) · `docker-compose.yml` (Postgres).
 
 ---
@@ -38,10 +40,9 @@ Centralized cloud security dashboard: security events, EC2 inventory, compliance
 ```
 .
 ├── README.md                        # you are here
-├── .env                             # Postgres credentials (single source of truth)
+├── .env.example                     # template for local Postgres credentials (copy to .env)
 ├── docker-compose.yml               # Postgres service
-├── aegis-logo-dark (1).svg          # master Aegis dark logo asset
-├── aegis-logo-light (1).svg         # master Aegis light logo asset
+├── LICENSE
 ├── backend/
 │   ├── requirements.txt
 │   └── app/
@@ -85,16 +86,19 @@ Centralized cloud security dashboard: security events, EC2 inventory, compliance
 
 ### A. Database (Docker)
 
+First create your local `.env` from the template and set a real local password in it, then start the database:
+
 ```bash
+cp .env.example .env   # then edit .env
 docker compose up -d
 docker compose ps
 ```
 
-Defaults come from the root `.env`:
+The values in `.env` look like this:
 
 ```ini
 POSTGRES_USER=aegis
-POSTGRES_PASSWORD=aegis_password
+POSTGRES_PASSWORD=change-me-to-a-strong-local-password
 POSTGRES_DB=aegis_db
 POSTGRES_HOST=localhost
 POSTGRES_PORT=5432
@@ -123,8 +127,6 @@ npm run dev
 ```
 
 Open the printed URL (default `http://localhost:5173`).
-
-```bash
 
 ---
 
@@ -156,7 +158,7 @@ Principle: **Dark is the default; Light is opt-in.** No component hardcodes a th
 - **Light overrides**: the `html.light …` block in `index.css` remaps tokens (`#f9fafb` bg, `#ffffff` cards, `#1f2937`/`#4b5563` text, `#e5e7eb` borders) and adjusts slate/gray utilities, Recharts fills, and React Flow canvas — every current *and future* page inherits the theme automatically.
 - **Toggle + persistence**: Sun/Moon button in `TopBar.jsx` next to "Admin User" flips `document.documentElement.classList` and writes `localStorage['aegis-theme']`.
 - **No flash**: `index.html` has a pre-paint script applying `html.light` before first render when stored.
-- **Logo swap**: `Sidebar.jsx` renders both `public/aegis-logo-dark.svg` and `public/aegis-logo-light.svg` (`h-11 w-auto object-contain`); CSS shows exactly one per theme. Master artwork: repo-root `aegis-logo-dark (1).svg` / `aegis-logo-light (1).svg` (366×98).
+- **Logo swap**: `Sidebar.jsx` renders both `public/aegis-logo-dark.svg` and `public/aegis-logo-light.svg` (`h-11 w-auto object-contain`); CSS shows exactly one per theme. The served copies live in `frontend/public/`.
 
 **New page?** Just use `bg-base-*` / `border-base-border` (and `status.*` for severity) — it respects the active theme with zero extra config.
 
@@ -205,8 +207,3 @@ npm run preview                                             # preview dist/
 ---
 
 Built as the **Aegis Cloud Security Center** — one shell, every security surface, dark-first with a first-class light mode.
-
-npm run build    # production bundle → frontend/dist/
-npm run preview  # serve the production build locally
-```
-

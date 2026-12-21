@@ -1,48 +1,33 @@
-# Cloud Security Center — Dashboard
+# Aegis Frontend — Cloud Security Center
 
-نسخة React + Vite + Tailwind CSS من تصميم Figma "Cloud Security Center".
+React 18 + Vite 5 + Tailwind CSS 3.4 single-page app: dashboard, infrastructure topology, monitoring, security findings, IAM, incidents, logs, compliance, and reports, with global dark/light theming.
 
-## التشغيل
+> **Data status:** the UI currently runs on the mock datasets in `src/data/`. `src/services/api.js` already calls the FastAPI backend for events, instances, and alerts when it is running, and falls back to mocks otherwise; infrastructure and monitoring resolve from local mocks until their API endpoints land. See the [root README](../README.md) for the full picture.
+
+## Run it
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:5173
+npm run build    # production bundle -> dist/
+npm run preview  # serve the production build locally
 ```
 
-بعد كده افتح المتصفح على الرابط اللي هيظهر (عادةً `http://localhost:5173`).
-
-## الهيكلة
+## Structure
 
 ```
 src/
-  App.jsx                     # التخطيط الرئيسي (بدون scroll، h-screen)
-  index.css                   # Tailwind + خط Inter + منع الـ scroll
-  data/
-    mockData.js                # كل البيانات الوهمية في مكان واحد
-  components/
-    Sidebar.jsx                 # الشريط الجانبي (لوقو + تنقل + يوزر)
-    TopBar.jsx                  # الشريط العلوي (بحث + إشعارات + يوزر)
-    DashboardHeader.jsx         # عنوان "Dashboard" + فلتر الوقت
-    StatCard.jsx                 # كارت إحصائية عام (قابل لإعادة الاستخدام)
-    RadialPercent.jsx            # دائرة نسبة مئوية (Compliance Score)
-    StatsRow.jsx                 # الصف اللي فيه الـ 4 كروت العلوية
-    CpuChart.jsx                 # چارت استخدام الـ CPU
-    SecurityEvents.jsx           # قائمة آخر الأحداث الأمنية
-    ComplianceOverview.jsx       # دونات + أهم القواعد الفاشلة
-    InstancesTable.jsx           # جدول EC2 Instances
-    QuickActions.jsx             # شبكة الإجراءات السريعة
-    ServiceStatusRow.jsx         # صف كروت خدمات الأمان السفلي
+  App.jsx            # fixed-viewport shell: Sidebar + TopBar + state-based page router
+  index.css          # theme tokens (dark default, light via html.light), logo swap
+  data/              # mock datasets: mockData, infrastructureData, monitoringMockData, pagesData
+  services/api.js    # fetch layer for the FastAPI backend + mock fallbacks
+  store/             # navigation/app state (securityCenter, transitions, actionTypes)
+  utils/             # refreshBus
+  components/        # dashboard widgets, infrastructure/, monitoring/, pages/
+public/
+  aegis-logo-dark.svg / aegis-logo-light.svg   # theme-aware sidebar logos
 ```
 
-## تعديل البيانات
+## Layout note
 
-كل البيانات (اللي دلوقتي وهمية/mock) موجودة في `src/data/mockData.js`.
-لما توصّل الداشبورد بأي API حقيقي (مثلاً من مشروع Aegis)، غيّر القيم دي
-لنداءات `fetch`/`axios` جوه `useEffect` في كل كومبوننت أو في `App.jsx`.
-
-## ملاحظة عن "بدون Scroll"
-
-التصميم مبني بحيث ياخد كامل ارتفاع الشاشة (`h-screen`) بدون أي scroll،
-باستخدام `flex` + `min-h-0` عشان الصفوف تتوزع حسب المساحة المتاحة. أفضل
-النتائج على شاشة 1440×900 فما فوق (لابتوب/ديسكتوب عادي). على شاشات أصغر
-جداً هيتضاغط المحتوى شوية عشان يفضل من غير scroll.
+The shell is a fixed viewport (`h-screen`, no page scroll) designed for 1440×900 and up; smaller viewports compress rather than scroll.

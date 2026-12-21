@@ -33,10 +33,16 @@ def _load_env_file():
 _load_env_file()
 
 POSTGRES_USER = os.getenv("POSTGRES_USER", "aegis")
-POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD", "aegis_password")
+POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD", "")
 POSTGRES_HOST = os.getenv("POSTGRES_HOST", "localhost")
 POSTGRES_PORT = os.getenv("POSTGRES_PORT", "5432")
 POSTGRES_DB = os.getenv("POSTGRES_DB", "aegis_db")
+
+if not os.getenv("DATABASE_URL") and not POSTGRES_PASSWORD:
+    raise RuntimeError(
+        "POSTGRES_PASSWORD is not set. Copy .env.example to .env in the "
+        "project root and fill in your local database credentials."
+    )
 
 # DATABASE_URL can override the assembled connection string entirely if needed.
 DATABASE_URL = os.getenv(
